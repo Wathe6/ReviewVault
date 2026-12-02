@@ -2,7 +2,7 @@ package io.envoi.replica.profile.service;
 
 import io.envoi.replica.profile.entity.UserProfileReplicaEntity;
 import io.envoi.replica.profile.repository.UserProfileReplicaRepository;
-import jakarta.persistence.EntityNotFoundException;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -28,7 +28,7 @@ public class UserProfileReplicaService {
     public UserProfileReplicaEntity update(UserProfileReplicaEntity userProfile) {
 
         UserProfileReplicaEntity save = repository.findById(userProfile.getId())
-                .orElseThrow(() -> new EntityNotFoundException("UserProfileReplica not found with id " + userProfile.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplica", userProfile.getId()));
 
         save.setLastEventAt(userProfile.getLastEventAt());
         save.setLastEventId(userProfile.getLastEventId());
@@ -44,7 +44,7 @@ public class UserProfileReplicaService {
     public void delete(UserProfileReplicaEntity userProfile) {
 
         UserProfileReplicaEntity save = repository.findById(userProfile.getId())
-                .orElseThrow(() -> new EntityNotFoundException("UserProfileReplica not found with id " + userProfile.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplica", userProfile.getId()));
 
         save.setLastEventId(userProfile.getLastEventId());
         save.setLastEventAt(userProfile.getLastEventAt());

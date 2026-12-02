@@ -4,10 +4,13 @@ import io.envoi.review.rate.dto.request.RatingRequest;
 import io.envoi.review.rate.dto.response.RatingResponse;
 import io.envoi.review.rate.mapper.RatingMapper;
 import io.envoi.review.rate.service.RatingService;
+import io.envoi.security.annotation.CurrentProfileId;
+import io.envoi.security.annotation.CurrentSubject;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,7 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/ratings")
+@RequestMapping("/api/v1/reviews/rating")
 @RequiredArgsConstructor
 public class RatingController {
 
@@ -35,38 +38,43 @@ public class RatingController {
     }
 
     @PostMapping("")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<RatingResponse> create(
-            @Valid @RequestBody RatingRequest ratingRequest,
-            UUID keycloakUserId) {
+            @Valid @RequestBody RatingRequest request,
+            @CurrentProfileId UUID profileId) {
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(
                         ratingMapper.toResponse(
                                 ratingService.create(
-                                        keycloakUserId,
-                                        ratingRequest)
+                                        profileId,
+                                        request)
                         )
                 );
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<RatingResponse> update(
             @PathVariable Long id,
-            @Valid @RequestBody RatingRequest ratingRequest,
-            UUID keycloakUserId) {
+            @RequestBody Double value,
+            @CurrentProfileId UUID profileId) {
 
         return ResponseEntity.ok(
                 ratingMapper.toResponse(
-                        ratingService.update(id, keycloakUserId, ratingRequest)
+                        ratingService.update(id, profileId, value)
                 )
         );
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    @PreAuthorize("hasAuthority('USER')")
+    public ResponseEntity<Void> delete(
+            @PathVariable Long id,
+            @CurrentProfileId UUID profileId) {
 
-        ratingService.deleteById(id);
+        ratingService.deleteById(id, profileId);
 
         return ResponseEntity.noContent().build();
     }

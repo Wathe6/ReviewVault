@@ -23,7 +23,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/companies")
+@RequestMapping("/api/v1/media/companies")
 @RequiredArgsConstructor
 public class CompanyController {
 

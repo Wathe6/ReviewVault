@@ -2,6 +2,7 @@ package io.envoi.replica.mediaitem.service;
 
 import io.envoi.replica.mediaitem.entity.MediaItemReplicaEntity;
 import io.envoi.replica.mediaitem.repository.MediaItemReplicaRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ public class MediaItemReplicaService {
     public MediaItemReplicaEntity update(MediaItemReplicaEntity mediaItem) {
 
         MediaItemReplicaEntity save = repository.findById(mediaItem.getId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaItemReplica not found with id " + mediaItem.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItemReplica", mediaItem.getId()));
 
         save.setTitle(mediaItem.getTitle());
         save.setCoverUrl(mediaItem.getCoverUrl());
@@ -46,7 +47,7 @@ public class MediaItemReplicaService {
     public void delete(MediaItemReplicaEntity mediaItem) {
 
         MediaItemReplicaEntity save = repository.findById(mediaItem.getId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaItemReplica not found with id " + mediaItem.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItemReplica", mediaItem.getId()));
 
         save.setLastEventId(mediaItem.getLastEventId());
         save.setLastEventAt(mediaItem.getLastEventAt());

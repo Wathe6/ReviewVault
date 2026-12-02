@@ -19,6 +19,8 @@ public class UserProfileReplicaEntity extends BaseAuditEntity {
     @Id
     private UUID id;
 
+    private UUID keycloakId;
+
     private UUID lastEventId;
 
     private Instant lastEventAt;

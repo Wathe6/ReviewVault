@@ -9,6 +9,7 @@ import io.envoi.media.credits.entity.PersonTranslationEntity;
 import io.envoi.media.credits.mapping.PersonMapper;
 import io.envoi.media.credits.repository.PersonRepository;
 import io.envoi.media.credits.repository.PersonTranslationRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +37,7 @@ public class PersonService {
     public PersonEntity findById(UUID id) {
 
         return personRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Person not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person", id));
     }
 
     public PersonEntity create(PersonRequest personRequest) {
@@ -53,7 +54,7 @@ public class PersonService {
     public PersonEntity update(UUID id, PersonRequest personRequest) {
 
         PersonEntity personEntity = personRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Person not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person", id));
 
         personMapper.update(personRequest, personEntity);
 
@@ -67,7 +68,7 @@ public class PersonService {
     public void deleteById(UUID id) {
 
         PersonEntity person = personRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Person not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person", id));
 
         personRepository.delete(person);
 
@@ -78,10 +79,10 @@ public class PersonService {
     public PersonResponse findLocalizedById(UUID id, String languageCode) {
 
         LanguageEntity languageEntity = languageRepository.findByCode(languageCode)
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + languageCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", languageCode));
 
         PersonEntity person = personRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Person not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Person", id));
 
         PersonTranslationEntity translation = translationRepository
                 .findByPersonAndLanguage(person, languageEntity)

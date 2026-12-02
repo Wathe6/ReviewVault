@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/v1/groups")
+@RequestMapping("/api/v1/media/groups")
 @RequiredArgsConstructor
 public class MediaGroupController {
 

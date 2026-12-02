@@ -2,6 +2,7 @@ package io.envoi.review.rate.service;
 
 import io.envoi.review.rate.entity.RatingScaleEntity;
 import io.envoi.review.rate.repository.RatingScaleRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,13 +29,13 @@ public class RatingScaleService {
     public RatingScaleEntity findById(Short id) {
 
         return ratingScaleRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("RatingScaleEntity not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("RatingScaleEntity", id));
     }
 
     @Transactional(readOnly = true)
     public RatingScaleEntity findByName(String name) {
 
         return ratingScaleRepository.findByName(name)
-                .orElseThrow(() -> new EntityNotFoundException("RatingScaleEntity not found " + name));
+                .orElseThrow(() -> new ResourceNotFoundException("RatingScaleEntity", name));
     }
 }

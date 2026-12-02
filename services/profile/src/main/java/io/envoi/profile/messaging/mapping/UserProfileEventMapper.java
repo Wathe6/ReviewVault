@@ -11,6 +11,7 @@ import org.mapstruct.Mapping;
 public interface UserProfileEventMapper {
 
     @Mapping(target = "data.id", source = "entity.id")
+    @Mapping(target = "data.keycloakId", source = "entity.keycloakUserId")
     @Mapping(target = "metadata.eventId", expression = "java(UUID.randomUUID())")
     @Mapping(target = "metadata.eventType", constant = "USER_PROFILE_CREATED")
     @Mapping(target = "metadata.eventVersion", constant = "1")
@@ -19,6 +20,7 @@ public interface UserProfileEventMapper {
     UserProfileCreatedV1 toCreatedV1(UserProfileEntity entity);
 
     @Mapping(target = "data.id", source = "entity.id")
+    @Mapping(target = "data.keycloakId", source = "entity.keycloakUserId")
     @Mapping(target = "metadata.eventId", expression = "java(UUID.randomUUID())")
     @Mapping(target = "metadata.eventType", constant = "USER_PROFILE_DELETED")
     @Mapping(target = "metadata.eventVersion", constant = "1")
@@ -27,6 +29,7 @@ public interface UserProfileEventMapper {
     UserProfileDeletedV1 toDeletedV1(UserProfileEntity entity);
 
     @Mapping(target = "data.id", source = "entity.id")
+    @Mapping(target = "data.keycloakId", source = "entity.keycloakUserId")
     @Mapping(target = "metadata.eventId", expression = "java(UUID.randomUUID())")
     @Mapping(target = "metadata.eventType", constant = "USER_PROFILE_UPDATED")
     @Mapping(target = "metadata.eventVersion", constant = "1")

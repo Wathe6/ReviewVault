@@ -6,16 +6,21 @@ import io.envoi.replica.profile.repository.UserProfileReplicaRepository;
 import io.envoi.review.rate.dto.request.RatingRequest;
 import io.envoi.review.rate.entity.RatingEntity;
 import io.envoi.review.rate.entity.RatingScaleEntity;
-import io.envoi.review.rate.entity.UserRatingPreferenceEntity;
+import io.envoi.review.rate.entity.RatingPreferenceEntity;
 import io.envoi.review.rate.mapper.RatingMapper;
 import io.envoi.review.rate.repository.RatingRepository;
-import io.envoi.review.rate.repository.UserRatingPreferenceRepository;
+import io.envoi.review.rate.repository.RatingPreferenceRepository;
+import io.envoi.review.rate.repository.RatingScaleRepository;
+import io.envoi.webcommon.exception.ForbiddenOperationException;
+import io.envoi.webcommon.exception.RatingValueException;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 
 @Service
@@ -26,7 +31,7 @@ public class RatingService {
 
     private final RatingRepository ratingRepository;
 
-    private final UserRatingPreferenceRepository userRatingPreferenceRepository;
+    private final RatingPreferenceRepository ratingPreferenceRepository;
 
     private final UserProfileReplicaRepository userProfileReplicaRepository;
 
@@ -40,17 +45,19 @@ public class RatingService {
     public RatingEntity findById(Long id) {
 
         return ratingRepository.findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException("RatingEntity not found " + id));
+                    .orElseThrow(() -> new ResourceNotFoundException("RatingEntity", id));
     }
 
-    public RatingEntity create(UUID userProfileId, RatingRequest request) {
+    public RatingEntity create(UUID profileId, RatingRequest request) {
 
         RatingEntity entity = mapper.toEntity(request);
 
-        entity.setUserProfileReplica(userProfileReplicaRepository.findById(userProfileId)
-                .orElseThrow(() -> new EntityNotFoundException("UserProfileReplica not found " + userProfileId)));
+        entity.setUserProfileReplica(userProfileReplicaRepository.findById(profileId)
+                .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplica", profileId)));
 
         updateFk(entity, request);
+
+        checkValue(entity.getValue(), entity);
 
         updateNormalizedValue(entity);
 
@@ -61,18 +68,18 @@ public class RatingService {
         return entity;
     }
 
-    public RatingEntity update(Long id, UUID userProfileId, RatingRequest request) {
+    public RatingEntity update(Long id, UUID profileId, Double newValue) {
 
         RatingEntity entity = ratingRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("RatingEntity not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("RatingEntity", id));
 
-        if(!entity.getUserProfileReplica().getId().equals(userProfileId)) {
-            throw new RuntimeException("Trying to update rating of another user with id " + userProfileId);
-        }
+        checkUser(profileId, entity);
 
-        mapper.update(request, entity);
+        BigDecimal newBdValue = BigDecimal.valueOf(newValue);
 
-        updateFk(entity, request);
+        checkValue(newBdValue, entity);
+
+        entity.setValue(newBdValue);
 
         updateNormalizedValue(entity);
 
@@ -83,11 +90,38 @@ public class RatingService {
         return entity;
     }
 
+    private void checkValue(BigDecimal value, RatingEntity entity) {
+
+        RatingScaleEntity ratingScaleEntity = ratingPreferenceRepository
+                .findByUserProfileReplica(entity.getUserProfileReplica())
+                .orElseThrow(() -> new ResourceNotFoundException("RatingPreferenceEntity", entity.getUserProfileReplica().getId()))
+                .getRatingScaleEntity();
+
+        if(value.compareTo(ratingScaleEntity.getMin()) < 0
+                || value.compareTo(ratingScaleEntity.getMax()) > 0
+                || (value.subtract(ratingScaleEntity.getMin())).remainder(ratingScaleEntity.getStep()).compareTo(BigDecimal.ZERO) != 0
+        ) {
+            throw new RatingValueException("New rating value not in ratingScale thresholds");
+        }
+    }
+
+    public void deleteById(Long id, UUID profileId) {
+
+        RatingEntity entity = ratingRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("RatingEntity", id));
+
+        checkUser(profileId, entity);
+
+        ratingRepository.delete(entity);
+
+        log.info("RatingEntity deleted with id {}", id);
+    }
+
     private void updateNormalizedValue(RatingEntity entity) {
 
-        UserRatingPreferenceEntity userRatingPreference =
-                userRatingPreferenceRepository.findByUserProfileReplica(entity.getUserProfileReplica())
-                        .orElseThrow(() -> new EntityNotFoundException("UserRatingPreference not found " + entity.getUserProfileReplica().getId()));
+        RatingPreferenceEntity userRatingPreference =
+                ratingPreferenceRepository.findByUserProfileReplica(entity.getUserProfileReplica())
+                        .orElseThrow(() -> new ResourceNotFoundException("RatingPreference", entity.getUserProfileReplica().getId()));
 
         RatingScaleEntity ratingScale = userRatingPreference.getRatingScaleEntity();
 
@@ -98,22 +132,18 @@ public class RatingService {
 
         if(request.mediaGroupId() != null) {
             entity.setMediaGroupReplica(mediaGroupReplicaRepository.findById(request.mediaGroupId())
-                    .orElseThrow(() -> new EntityNotFoundException("MediaGroupReplica not found " + request.mediaGroupId())));
+                    .orElseThrow(() -> new ResourceNotFoundException("MediaGroupReplica", request.mediaGroupId())));
         }
 
         if(request.mediaItemId() != null) {
             entity.setMediaItemReplica(mediaItemReplicaRepository.findById(request.mediaItemId())
-                    .orElseThrow(() -> new EntityNotFoundException("MediaItemReplica not found " + request.mediaItemId())));
+                    .orElseThrow(() -> new ResourceNotFoundException("MediaItemReplica", request.mediaItemId())));
         }
     }
 
-    public void deleteById(Long id) {
-
-        RatingEntity entity = ratingRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("RatingEntity not found " + id));
-
-        ratingRepository.delete(entity);
-
-        log.info("RatingEntity deleted with id {}", id);
+    private static void checkUser(UUID profileId, RatingEntity entity) {
+        if(!entity.getUserProfileReplica().getId().equals(profileId)) {
+            throw new ForbiddenOperationException(profileId, entity.getUserProfileReplica().getId());
+        }
     }
 }

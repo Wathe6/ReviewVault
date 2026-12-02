@@ -23,7 +23,7 @@ spring:
             - id: media
               uri: lb://media
               predicates:
-                - Path=/api/v1/items/**, /api/v1/groups/**
+                - Path=/api/v1/media/**
               filters:
                 - AddRequestHeader=X-Source-Service, gateway
             - id: review

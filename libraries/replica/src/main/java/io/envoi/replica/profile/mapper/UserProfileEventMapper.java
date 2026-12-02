@@ -11,6 +11,7 @@ import org.mapstruct.Mapping;
 public interface UserProfileEventMapper {
 
     @Mapping(target = "id", source = "data.id")
+    @Mapping(target = "keycloakId", source = "data.keycloakId")
     @Mapping(target = "lastEventId", source = "metadata.eventId")
     @Mapping(target = "lastEventAt", source = "metadata.occurredAt")
     @Mapping(target = "deleted", expression = "java(Boolean.FALSE)")

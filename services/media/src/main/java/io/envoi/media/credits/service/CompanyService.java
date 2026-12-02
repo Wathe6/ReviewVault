@@ -9,6 +9,7 @@ import io.envoi.media.credits.entity.CompanyTranslationEntity;
 import io.envoi.media.credits.mapping.CompanyMapper;
 import io.envoi.media.credits.repository.CompanyRepository;
 import io.envoi.media.credits.repository.CompanyTranslationRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -36,7 +37,7 @@ public class CompanyService {
     public CompanyEntity findById(UUID id) {
 
         return companyRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Company", id));
     }
 
     public CompanyEntity create(CompanyRequest companyRequest) {
@@ -51,7 +52,7 @@ public class CompanyService {
 
     public CompanyEntity update(UUID id, CompanyRequest companyRequest) {
         CompanyEntity company = companyRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Company", id));
 
         companyMapper.update(companyRequest, company);
 
@@ -64,7 +65,7 @@ public class CompanyService {
 
     public void deleteById(UUID id) {
         CompanyEntity company = companyRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Company", id));
 
         companyRepository.delete(company);
 
@@ -74,10 +75,10 @@ public class CompanyService {
     @Transactional(readOnly = true)
     public CompanyResponse findLocalizedById(UUID id, String languageCode) {
         LanguageEntity languageEntity = languageRepository.findByCode(languageCode)
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + languageCode));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", languageCode));
 
         CompanyEntity company = companyRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Company not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Company", id));
 
         CompanyTranslationEntity translation = translationRepository.findByCompanyAndLanguage(company, languageEntity)
                 .orElse(null);

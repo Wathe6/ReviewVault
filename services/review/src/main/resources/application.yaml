@@ -7,6 +7,7 @@ spring:
       - classpath:reviewvault/config/reviewvault-common.yaml
       - classpath:reviewvault/config/reviewvault-postgres.yaml
       - classpath:reviewvault/config/reviewvault-kafka.yaml
+      - classpath:reviewvault/config/reviewvault-keycloak.yaml
       - classpath:reviewvault/config/reviewvault-eureka.yaml
 
   datasource:

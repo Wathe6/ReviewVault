@@ -4,6 +4,7 @@ import io.envoi.media.common.entity.LanguageEntity;
 import io.envoi.media.common.repository.LanguageRepository;
 import io.envoi.media.credits.entity.CompanyEntity;
 import io.envoi.media.credits.entity.CompanyTranslationEntity;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -35,11 +36,11 @@ class CompanyTranslationRepositoryTest {
 
         CompanyEntity company = companyRepository
                 .findById(UUID.fromString("11111111-1111-1111-1111-111111111111"))
-                .orElseThrow(() -> new EntityNotFoundException("Company not found with id 11111111-1111-1111-1111-111111111111"));
+                .orElseThrow(() -> new ResourceNotFoundException("Company not found with id ", "11111111-1111-1111-1111-111111111111"));
 
         LanguageEntity language = languageRepository
                 .findById((short) 1)
-                .orElseThrow(() -> new EntityNotFoundException("Language not found with id 1"));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", "1"));
 
         CompanyTranslationEntity entity = repository.findByCompanyAndLanguage(
                 company,

@@ -5,6 +5,7 @@ import io.envoi.media.media.dto.request.MediaGroupRequest;
 import io.envoi.media.media.entity.MediaGroupEntity;
 import io.envoi.media.media.mapping.MediaGroupMapper;
 import io.envoi.media.media.repository.MediaGroupRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,7 +31,7 @@ public class MediaGroupService {
     public MediaGroupEntity findById(UUID id) {
 
         return mediaGroupRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Group not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaGroup", id));
     }
 
     public MediaGroupEntity create(MediaGroupRequest request) {
@@ -38,7 +39,7 @@ public class MediaGroupService {
         MediaGroupEntity entity = mapper.toEntity(request);
 
         entity.setOriginalLanguage(languageRepository.findByCode(request.originalLanguageCode())
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + request.originalLanguageCode())));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", request.originalLanguageCode())));
 
         entity = mediaGroupRepository.save(entity);
 
@@ -50,12 +51,12 @@ public class MediaGroupService {
     public MediaGroupEntity update(UUID id, MediaGroupRequest request) {
 
         MediaGroupEntity entity = mediaGroupRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Group not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaGroup", id));
 
         mapper.update(request, entity);
 
         entity.setOriginalLanguage(languageRepository.findByCode(request.originalLanguageCode())
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + request.originalLanguageCode())));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", request.originalLanguageCode())));
 
         entity = mediaGroupRepository.save(entity);
 
@@ -67,7 +68,7 @@ public class MediaGroupService {
     public void deleteById(UUID id) {
 
         MediaGroupEntity entity = mediaGroupRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Group not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaGroup", id));
 
         mediaGroupRepository.delete(entity);
 

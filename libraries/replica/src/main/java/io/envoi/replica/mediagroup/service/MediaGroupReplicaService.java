@@ -2,6 +2,7 @@ package io.envoi.replica.mediagroup.service;
 
 import io.envoi.replica.mediagroup.entity.MediaGroupReplicaEntity;
 import io.envoi.replica.mediagroup.repository.MediaGroupReplicaRepository;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,7 +29,7 @@ public class MediaGroupReplicaService {
     public MediaGroupReplicaEntity update(MediaGroupReplicaEntity mediaGroup) {
 
         MediaGroupReplicaEntity save = repository.findById(mediaGroup.getId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaGroupReplica not found with id " + mediaGroup.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaGroupReplica", mediaGroup.getId()));
 
         save.setTitle(mediaGroup.getTitle());
         save.setCoverUrl(mediaGroup.getCoverUrl());
@@ -46,7 +47,7 @@ public class MediaGroupReplicaService {
     public void delete(MediaGroupReplicaEntity mediaGroup) {
 
         MediaGroupReplicaEntity save = repository.findById(mediaGroup.getId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaGroupReplica not found with id " + mediaGroup.getId()));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaGroupReplica", mediaGroup.getId()));
 
         save.setLastEventId(mediaGroup.getLastEventId());
         save.setLastEventAt(mediaGroup.getLastEventAt());

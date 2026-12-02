@@ -11,6 +11,7 @@ import io.envoi.media.media.repository.MediaItemRepository;
 import io.envoi.media.media.repository.MediaItemStatusRepository;
 import io.envoi.media.messaging.mapping.MediaItemEventMapper;
 import io.envoi.media.messaging.producer.KafkaMediaItemProducerService;
+import io.envoi.webcommon.exception.ResourceNotFoundException;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +50,7 @@ public class MediaItemService {
     public MediaItemEntity findById(UUID id) {
 
         return mediaItemRepository.findById(id)
-                    .orElseThrow(() -> new EntityNotFoundException("MediaItem not found " + id));
+                    .orElseThrow(() -> new ResourceNotFoundException("MediaItem", id));
     }
 
     public MediaItemEntity create(MediaItemRequest request) {
@@ -61,23 +62,23 @@ public class MediaItemService {
                         ? null
                         : mediaGroupRepository.findById(request.mediaGroupId())
                         .orElseThrow(() ->
-                                new EntityNotFoundException(
-                                        "MediaGroup not found " + request.mediaGroupId()
+                                new ResourceNotFoundException(
+                                        "MediaGroup", request.mediaGroupId()
                                 )
                         )
         );
 
         entity.setMediaFormat(mediaFormatRepository.findById(request.mediaFormatId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaFormat not found " + request.mediaFormatId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaFormat", request.mediaFormatId())));
 
         entity.setMediaCategory(mediaCategoryRepository.findById(request.mediaCategoryId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaCategory not found " + request.mediaCategoryId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaCategory", request.mediaCategoryId())));
 
         entity.setMediaItemStatus(mediaItemStatusRepository.findById(request.mediaItemStatusId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaItemStatus not found " + request.mediaItemStatusId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItemStatus", request.mediaItemStatusId())));
 
         entity.setOriginalLanguage(languageRepository.findByCode(request.originalLanguageCode())
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + request.originalLanguageCode())));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", request.originalLanguageCode())));
 
         entity = mediaItemRepository.save(entity);
 
@@ -91,7 +92,7 @@ public class MediaItemService {
     public MediaItemEntity update(UUID id, MediaItemRequest request) {
 
         MediaItemEntity entity = mediaItemRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("MediaItem not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItem", id));
 
         mapper.update(request, entity);
 
@@ -100,23 +101,23 @@ public class MediaItemService {
                         ? null
                         : mediaGroupRepository.findById(request.mediaGroupId())
                         .orElseThrow(() ->
-                                new EntityNotFoundException(
-                                        "MediaGroup not found " + request.mediaGroupId()
+                                new ResourceNotFoundException(
+                                        "MediaGroup", request.mediaGroupId()
                                 )
                         )
         );
 
         entity.setMediaFormat(mediaFormatRepository.findById(request.mediaFormatId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaFormat not found " + request.mediaFormatId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaFormat", request.mediaFormatId())));
 
         entity.setMediaCategory(mediaCategoryRepository.findById(request.mediaCategoryId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaCategory not found " + request.mediaCategoryId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaCategory", request.mediaCategoryId())));
 
         entity.setMediaItemStatus(mediaItemStatusRepository.findById(request.mediaItemStatusId())
-                .orElseThrow(() -> new EntityNotFoundException("MediaItemStatus not found " + request.mediaItemStatusId())));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItemStatus", request.mediaItemStatusId())));
 
         entity.setOriginalLanguage(languageRepository.findByCode(request.originalLanguageCode())
-                .orElseThrow(() -> new EntityNotFoundException("Language not found " + request.originalLanguageCode())));
+                .orElseThrow(() -> new ResourceNotFoundException("Language", request.originalLanguageCode())));
 
         entity = mediaItemRepository.save(entity);
 
@@ -130,7 +131,7 @@ public class MediaItemService {
     public void deleteById(UUID id) {
 
         MediaItemEntity entity = mediaItemRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("MediaItem not found " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("MediaItem not found ", id));
 
         mediaItemRepository.delete(entity);
 

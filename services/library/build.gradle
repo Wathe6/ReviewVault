@@ -6,6 +6,7 @@ dependencies {
 	implementation project(':libraries:contracts')
 	implementation project(':libraries:replica')
 	implementation project(':libraries:app-config')
+	implementation project(':libraries:web-common')
 
 	implementation 'org.springframework.boot:spring-boot-starter-actuator'
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'

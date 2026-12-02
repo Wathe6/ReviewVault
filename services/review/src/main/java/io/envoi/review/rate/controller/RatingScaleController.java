@@ -8,12 +8,13 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/v1/rating-scales")
+@RequestMapping("/api/v1/reviews/rating/scales")
 @RequiredArgsConstructor
 public class RatingScaleController {
 
@@ -31,8 +32,8 @@ public class RatingScaleController {
         );
     }
 
-    @GetMapping("/{name}")
-    public ResponseEntity<RatingScaleResponse> findByName(@PathVariable String name) {
+    @GetMapping(value = "", params = "name")
+    public ResponseEntity<RatingScaleResponse> findByName(@RequestParam String name) {
 
         return ResponseEntity.ok(ratingScaleMapper.toResponse(ratingScaleService.findByName(name)));
     }
