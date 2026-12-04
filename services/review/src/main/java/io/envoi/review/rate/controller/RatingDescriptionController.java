@@ -6,6 +6,8 @@ import io.envoi.review.rate.mapper.RatingDescriptionMapper;
 import io.envoi.review.rate.service.RatingDescriptionService;
 import io.envoi.security.annotation.CurrentProfileId;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -73,7 +75,7 @@ public class RatingDescriptionController {
     @PutMapping("/me")
     @PreAuthorize("hasAuthority('USER')")
     public ResponseEntity<List<RatingDescriptionResponse>> updateBatch(
-            @RequestBody List<@Valid RatingDescriptionRequest> request,
+            @NotEmpty @RequestBody List<@NotNull @Valid RatingDescriptionRequest> request,
             @CurrentProfileId UUID profileId) {
 
         return ResponseEntity.ok(

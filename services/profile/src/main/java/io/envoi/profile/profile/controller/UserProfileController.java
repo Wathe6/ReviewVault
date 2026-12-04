@@ -101,8 +101,7 @@ public class UserProfileController {
         userProfileService.restoreById(UUID.fromString(keycloakUserId));
 
         return ResponseEntity
-                .status(HttpStatus.SEE_OTHER)
-                .location(URI.create("/me"))
+                .status(HttpStatus.NO_CONTENT)
                 .build();
     }
 

@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
@@ -51,7 +52,7 @@ public class RatingDescriptionService {
         entity.setUserProfileReplica(userProfileReplicaRepository.findById(profileId)
                 .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplicaEntity", profileId)));
 
-        updateNormalizedValues(entity);
+        updateNormalizedValues(entity, getRatingScaleEntity(entity.getUserProfileReplica()));
 
         entity = ratingDescriptionRepository.save(entity);
 
@@ -71,7 +72,7 @@ public class RatingDescriptionService {
 
         ratingDescriptionMapper.update(request, entity);
 
-        updateNormalizedValues(entity);
+        updateNormalizedValues(entity, getRatingScaleEntity(entity.getUserProfileReplica()));
 
         log.info("UserRatingDescriptionEntity updated with id {}", entity.getId());
 
@@ -87,22 +88,19 @@ public class RatingDescriptionService {
         UserProfileReplicaEntity userProfileReplica = userProfileReplicaRepository.findById(profileId)
                 .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplicaEntity", profileId));
 
-        RatingScaleEntity ratingScale =
-                ratingPreferenceRepository.findByUserProfileReplicaId(profileId)
-                        .orElseThrow(() -> new ResourceNotFoundException("RatingPreference", profileId))
-                        .getRatingScaleEntity();
+        RatingScaleEntity ratingScale = getRatingScaleEntity(userProfileReplica);
 
         List<RatingDescriptionEntity> entities = requests
                 .stream()
                 .sorted(Comparator.comparing(RatingDescriptionRequest::left))
                 .map((ratingDescriptionMapper::toEntity))
                 .peek(e -> e.setUserProfileReplica(userProfileReplica))
-                .peek(this::updateNormalizedValues)
+                .peek(e -> updateNormalizedValues(e, ratingScale))
                 .toList();
 
         for(int i = 1; i < entities.size(); i++) {
             if(entities.get(i).getLeft().compareTo(entities.get(i - 1).getRight()) <= 0
-                && entities.get(i).getRight().compareTo(entities.get(i - 1).getRight()) > 0) {
+                && entities.get(i).getRight().compareTo(entities.get(i - 1).getLeft()) >= 0) {
                 throw new RatingDescriptionValidationException(
                         String.format("Borders of ratings overlap at %s, %s",
                                 entities.get(i).getLeft(),
@@ -112,32 +110,43 @@ public class RatingDescriptionService {
             }
         }
 
-        if(entities.getFirst().getLeft().compareTo(ratingScale.getMin()) < 0
-            || entities.getLast().getRight().compareTo(ratingScale.getMax()) > 0
-        ) {
-            throw new RatingDescriptionValidationException(String.format(
-                    "Borders of rating outside of ratingScale at %s, %s when must be [%s, %s]",
-                    entities.getFirst().getLeft(),
-                    entities.getLast().getRight(),
-                    ratingScale.getMin(),
-                    ratingScale.getMax()));
-        }
-
         ratingDescriptionRepository.deleteAllByUserProfileReplicaId(profileId);
 
         return ratingDescriptionRepository.saveAll(entities);
     }
 
-    private void updateNormalizedValues(RatingDescriptionEntity entity) {
+    private void updateNormalizedValues(RatingDescriptionEntity entity, RatingScaleEntity ratingScale) {
 
-        RatingPreferenceEntity userRatingPreference = ratingPreferenceRepository
-                .findByUserProfileReplica(entity.getUserProfileReplica())
-                .orElseThrow(() -> new ResourceNotFoundException("RatingPreferenceEntity", entity.getUserProfileReplica().getId()));
+        if((entity.getLeft().subtract(ratingScale.getMin())).remainder(ratingScale.getStep()).compareTo(BigDecimal.ZERO) != 0
+                || (entity.getRight().subtract(ratingScale.getMin())).remainder(ratingScale.getStep()).compareTo(BigDecimal.ZERO) != 0) {
+            throw new RatingDescriptionValidationException(String.format("Borders of rating [%s, %s] does not fit in rating scale steps, must be divided by %s without remainder",
+                    entity.getLeft(),
+                    entity.getRight(),
+                    ratingScale.getStep()));
+        }
 
-        RatingScaleEntity ratingScale = userRatingPreference.getRatingScaleEntity();
+        if(entity.getLeft().compareTo(ratingScale.getMin()) < 0
+                || entity.getRight().compareTo(ratingScale.getMax()) > 0
+        ) {
+            throw new RatingDescriptionValidationException(String.format(
+                    "Borders of rating outside of ratingScale at %s, %s when must be [%s, %s]",
+                    entity.getLeft(),
+                    entity.getRight(),
+                    ratingScale.getMin(),
+                    ratingScale.getMax()));
+        }
 
         entity.setNormalizedLeft(ratingScale.normalize(entity.getLeft()));
         entity.setNormalizedRight(ratingScale.normalize(entity.getRight()));
+    }
+
+    private RatingScaleEntity getRatingScaleEntity(UserProfileReplicaEntity entity) {
+
+        RatingPreferenceEntity userRatingPreference = ratingPreferenceRepository
+                .findByUserProfileReplica(entity)
+                .orElseThrow(() -> new ResourceNotFoundException("RatingPreferenceEntity", entity.getId()));
+
+        return userRatingPreference.getRatingScaleEntity();
     }
 
     public void deleteById(Long id, UUID profileId) {

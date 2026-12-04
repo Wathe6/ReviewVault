@@ -21,7 +21,7 @@ public class CurrentProfileResolver {
     public UUID resolveId(String subject) {
         UUID keycloakUserId = UUID.fromString(subject);
 
-        return userProfileReplicaRepository.findByKeycloakId(keycloakUserId)
+        return userProfileReplicaRepository.findByKeycloakIdAndDeletedIsFalse(keycloakUserId)
                 .map(UserProfileReplicaEntity::getId)
                 .orElseThrow(() -> new ResourceNotFoundException("UserProfileReplicaEntity", subject));
     }

@@ -9,4 +9,6 @@ import java.util.UUID;
 public interface UserProfileReplicaRepository extends JpaRepository<UserProfileReplicaEntity, UUID> {
 
     Optional<UserProfileReplicaEntity> findByKeycloakId(UUID keycloakId);
+
+    Optional<UserProfileReplicaEntity> findByKeycloakIdAndDeletedIsFalse(UUID keycloakId);
 }
