@@ -9,7 +9,7 @@ echo "--------------------------------------------"
 echo "Building Spring Boot services..."
 echo "--------------------------------------------"
 
-if ! ./gradlew clean \
+if ! bash ./gradlew clean \
   :libraries:contracts:jar \
   :libraries:replica:jar \
   :services:eureka:bootJar \
