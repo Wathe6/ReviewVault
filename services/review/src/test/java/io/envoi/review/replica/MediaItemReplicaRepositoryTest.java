@@ -12,6 +12,8 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jackson.autoconfigure.JacksonAutoConfiguration;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -29,6 +31,9 @@ public class MediaItemReplicaRepositoryTest {
 
     @Autowired
     private EntityManager em;
+
+    @MockitoBean
+    private JwtDecoder jwtDecoder;
 
     private MediaItemReplicaEntity mediaItemReplicaEntity;
 
