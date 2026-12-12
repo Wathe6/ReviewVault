@@ -47,7 +47,7 @@ public class MediaItemReplicaRepositoryTest {
         mediaItemReplicaEntity.setLastEventId(UUID.randomUUID());
         mediaItemReplicaEntity.setLastEventAt(Instant.now());
 
-        mediaItemReplicaRepository.save(mediaItemReplicaEntity);
+        mediaItemReplicaEntity = mediaItemReplicaRepository.saveAndFlush(mediaItemReplicaEntity);
     }
 
     @AfterEach
@@ -84,7 +84,6 @@ public class MediaItemReplicaRepositoryTest {
     @DisplayName("Test MediaItemReplica update")
     void givenMediaItemReplica_whenUpdate_thenCanBeFoundByIdWithUpdatedData() {
         mediaItemReplicaEntity.setTitle("Test2");
-        mediaItemReplicaRepository.save(mediaItemReplicaEntity);
 
         em.flush();
         em.clear();
