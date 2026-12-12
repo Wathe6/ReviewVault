@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+permissions: 
+  contents: read
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '26'
+    - uses: gradle/actions/setup-gradle@v6
+    - name: Assemble
+      run: bash infrastructure/build-all-for-deploy.sh
+    
+    - name: Start test PostgreSQL
+      run: |
+          cp infrastructure/.env.example infrastructure/.env
+          docker network create reviewvault-net
+          docker compose --env-file infrastructure/.env \
+            -f infrastructure/docker-compose.infra.yaml up -d postgres
+          timeout 90s docker compose --env-file infrastructure/.env \
+            -f infrastructure/docker-compose.infra.yaml exec -T postgres \
+            sh -ec 'until pg_isready -h 127.0.0.1 -q; do sleep 2; done'
+    
+    - name: Test
+      env:
+        KEYCLOAK_PORT: '8090'
+        KEYCLOAK_REALM: reviewvault
+        KAFKA_BOOTSTRAP_SERVER: localhost:9092
+        EUREKA_CLIENT_ENABLED: 'false'
+      run: bash ./gradlew --no-daemon test
