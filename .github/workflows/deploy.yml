@@ -26,6 +26,11 @@ jobs:
       run: bash infrastructure/build-all-for-deploy.sh
     
     - name: Start test PostgreSQL
+      env:
+        KAFKA_KEY_SERIALIZER: org.apache.kafka.common.serialization.StringSerializer
+        KAFKA_VALUE_SERIALIZER: org.springframework.kafka.support.serializer.JacksonJsonSerializer
+        KAFKA_KEY_DESERIALIZER: org.apache.kafka.common.serialization.StringDeserializer
+        KAFKA_VALUE_DESERIALIZER: org.springframework.kafka.support.serializer.JacksonJsonDeserializer
       run: |
           cp infrastructure/.env.example infrastructure/.env
           docker network create reviewvault-net
